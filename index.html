@@ -148,6 +148,12 @@
                             <span class="text-xs text-gray-400 font-bold px-1">判定表示:</span>
                             <button id="result-text-toggle-btn" class="px-3 py-1 text-xs sm:text-sm rounded-md transition-colors bg-blue-600 text-white font-bold">ON</button>
                         </div>
+
+                        <!-- 軌道表示 ON/OFF スイッチ -->
+                        <div id="trail-toggle-container" class="flex items-center space-x-1 sm:space-x-2 bg-gray-800 p-1 rounded-lg w-max">
+                            <span class="text-xs text-gray-400 font-bold px-1">軌道表示:</span>
+                            <button id="trail-toggle-btn" class="px-3 py-1 text-xs sm:text-sm rounded-md transition-colors bg-blue-600 text-white font-bold">ON</button>
+                        </div>
                     </div>
 
                     <!-- 視点切替ボタン -->
@@ -373,6 +379,7 @@
 
         // 判定テキスト表示フラグ・タイマー
         let showResultTextEnabled = true;
+        let showTrailEnabled = true; // 軌道表示フラグ
         let popupTimer = null;
 
         function showResultPopup(titleText, textClass = 'text-white', subText = '') {
@@ -1191,7 +1198,7 @@
             updateGameStatusDisplay();
 
             strikeZone.visible = true;
-            trailInstancedMesh.visible = true;
+            trailInstancedMesh.visible = (currentMode === 'pitcher') ? showTrailEnabled : true;
             targetMarker.visible = true;
             if (currentMode === 'catcher') {
                 cpuGuessMarker.visible = true;
@@ -1539,7 +1546,7 @@
             arrivalMarker.visible = true;
 
             strikeZone.visible = true;
-            trailInstancedMesh.visible = true;
+            trailInstancedMesh.visible = (currentMode === 'pitcher') ? showTrailEnabled : true;
 
             const finishPitching = () => {
                 isPitching = false;
@@ -1646,7 +1653,7 @@
                         // 審判モードは手動判定
                     } else {
                         strikeZone.visible = true;
-                        trailInstancedMesh.visible = true;
+                        trailInstancedMesh.visible = showTrailEnabled;
                         targetMarker.visible = true;
                         setTimeout(() => { isPitching = false; }, 500);
                     }
@@ -1876,6 +1883,18 @@
             document.getElementById('break-value-display').innerText = e.target.value;
         });
 
+        // 軌道表示トグル
+        document.getElementById('trail-toggle-btn').addEventListener('click', (e) => {
+            showTrailEnabled = !showTrailEnabled;
+            if (showTrailEnabled) {
+                e.target.innerText = 'ON';
+                e.target.classList.replace('bg-gray-600', 'bg-blue-600');
+            } else {
+                e.target.innerText = 'OFF';
+                e.target.classList.replace('bg-blue-600', 'bg-gray-600');
+            }
+        });
+
         document.querySelectorAll('.mode-btn').forEach(btn => {
             btn.addEventListener('click', (e) => {
                 document.querySelectorAll('.mode-btn').forEach(b => {
@@ -1900,6 +1919,15 @@
                 document.getElementById('bso-panel').classList.add('hidden');
                 document.getElementById('umpire-stats-panel').classList.add('hidden');
                 document.getElementById('cpu-guess-legend').classList.add('hidden');
+
+                const trailToggleContainer = document.getElementById('trail-toggle-container');
+                if (currentMode === 'pitcher') {
+                    trailToggleContainer.classList.remove('hidden');
+                    trailToggleContainer.classList.add('flex');
+                } else {
+                    trailToggleContainer.classList.remove('flex');
+                    trailToggleContainer.classList.add('hidden');
+                }
                 
                 batGroup.visible = false;
                 
