@@ -1752,6 +1752,7 @@
                 cameraTapStart = null;
                 cameraTapMoved = true;
                 lastCameraTapTime = 0;
+                lastCameraTapPosition = null;
                 return;
             }
 
@@ -1773,6 +1774,8 @@
             const dy = touch.clientY - cameraTapStart.y;
             if (Math.hypot(dx, dy) > 18) {
                 cameraTapMoved = true;
+                lastCameraTapTime = 0;
+                lastCameraTapPosition = null;
             }
         }, { passive: true });
 
