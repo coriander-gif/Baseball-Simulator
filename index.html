@@ -1742,6 +1742,80 @@
             controls.maxAzimuthAngle = azimuth + Math.PI / 4;
         }
 
+        // 3D画面をダブルタップすると、現在の視点の初期位置に戻す
+        let lastCameraTapTime = 0;
+        let cameraTapStart = null;
+        let cameraTapMoved = false;
+
+        renderer.domElement.addEventListener('touchstart', (e) => {
+            if (e.touches.length !== 1) {
+                cameraTapStart = null;
+                cameraTapMoved = true;
+                lastCameraTapTime = 0;
+                lastCameraTapPosition = null;
+                return;
+            }
+
+            cameraTapStart = {
+                x: e.changedTouches[0].clientX,
+                y: e.changedTouches[0].clientY
+            };
+            cameraTapMoved = false;
+        }, { passive: true });
+
+        renderer.domElement.addEventListener('touchmove', (e) => {
+            if (!cameraTapStart || e.touches.length !== 1) {
+                cameraTapMoved = true;
+                return;
+            }
+
+            const touch = e.touches[0];
+            const dx = touch.clientX - cameraTapStart.x;
+            const dy = touch.clientY - cameraTapStart.y;
+            if (Math.hypot(dx, dy) > 18) {
+                cameraTapMoved = true;
+                lastCameraTapTime = 0;
+                lastCameraTapPosition = null;
+            }
+        }, { passive: true });
+
+        renderer.domElement.addEventListener('touchend', (e) => {
+            if (!cameraTapStart || cameraTapMoved || e.changedTouches.length !== 1) {
+                cameraTapStart = null;
+                return;
+            }
+
+            const touch = e.changedTouches[0];
+            const dx = touch.clientX - cameraTapStart.x;
+            const dy = touch.clientY - cameraTapStart.y;
+            cameraTapStart = null;
+
+            if (Math.hypot(dx, dy) > 18) return;
+
+            const now = Date.now();
+            const elapsed = now - lastCameraTapTime;
+            const distance = lastCameraTapPosition
+                ? Math.hypot(
+                    touch.clientX - lastCameraTapPosition.x,
+                    touch.clientY - lastCameraTapPosition.y
+                )
+                : Infinity;
+
+            if (elapsed > 0 && elapsed < 350 && distance < 40) {
+                lastCameraTapTime = 0;
+                lastCameraTapPosition = null;
+                resetCameraToCurrentView();
+            } else {
+                lastCameraTapTime = now;
+                lastCameraTapPosition = {
+                    x: touch.clientX,
+                    y: touch.clientY
+                };
+            }
+        }, { passive: true });
+
+        let lastCameraTapPosition = null;
+
         document.querySelectorAll('.cam-btn').forEach(btn => {
             btn.addEventListener('click', (e) => {
                 document.querySelectorAll('.cam-btn').forEach(b => b.classList.remove('active', 'bg-blue-600', 'text-white'));
